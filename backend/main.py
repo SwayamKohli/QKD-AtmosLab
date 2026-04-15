@@ -47,3 +47,30 @@ def get_protocols():
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+
+@app.get("/simulate/range")
+def simulate_range(
+    weather: str = "clear",
+    visibility_km: float = 1.0,
+    rain_rate_mmhr: float = 0.0,
+    start_m: int = 200,
+    end_m: int = 700,
+    step_m: int = 50
+):
+    """Generate key rate vs distance for charting"""
+    results = []
+    for d in range(start_m, end_m + 1, step_m):
+        req = SimulationRequest(
+            distance_m=d,
+            weather=weather,
+            visibility_km=visibility_km if weather=="fog" else None,
+            rain_rate_mmhr=rain_rate_mmhr if weather=="rain" else None
+        )
+        res = engine.simulate(req)
+        results.append({
+            "distance": d,
+            "BB84": res.skr_bb84_kbps,
+            "COW": res.skr_cow_kbps,
+            "PLOB": res.skr_plob_kbps
+        })
+    return {"data": results}
