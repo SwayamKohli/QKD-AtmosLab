@@ -1,0 +1,19 @@
+system:
+  wavelength_nm: 700
+  tx_power_dbm: 3.0
+  detector_efficiency: 0.2
+  pulse_repetition_rate_ghz: 1.0
+  data_rate_bps: 1000000000
+  # Calibrates theoretical asymptotic rate to OptiSystem's net simulated rate 
+  # (accounts for 50% sifting, EC/PA overhead, finite block size, duty cycle)
+  net_rate_scaling_factor: 0.0037 
+
+weather:
+  clear_attenuation_db_km: 0.14
+  fog_attenuation_db_km: 22.0
+  rain_attenuation_db_km: 19.28
+
+validation:
+  target_bb84_skr_10db_kbps: 56.0
+  target_qber_30db: 0.03
+  tolerance_percent: 5.0
