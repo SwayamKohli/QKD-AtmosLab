@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import pytest
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -13,7 +14,6 @@ engine = QKDEngine()
 
 def test_bb84_skr_at_10db_loss():
     """Validate against Fig. 13: ~56 kbps at 10 dB loss"""
-    # Atmospheric loss ~0.06 + Fixed Attenuator 10.0 = ~10.06 dB
     req = SimulationRequest(distance_m=450, weather="clear")
     res = engine.simulate(req)
     
@@ -25,7 +25,6 @@ def test_bb84_skr_at_10db_loss():
 
 def test_qber_at_30db_loss():
     """Validate against Fig. 12: ~3% QBER at 30 dB loss"""
-    # Paper sweeps loss via attenuator; use override to match figure directly
     req = SimulationRequest(channel_loss_override_db=30.0)
     res = engine.simulate(req)
     
@@ -40,3 +39,25 @@ def test_weather_impact():
     
     assert fog.channel_loss_db > clear.channel_loss_db
     assert rain.channel_loss_db > clear.channel_loss_db
+
+def test_protocol_ranking():
+    """BB84 should outperform COW and PLOB at high loss (Fig. 10)"""
+    req = SimulationRequest(channel_loss_override_db=30.0)
+    res = engine.simulate(req)
+    
+    assert res.skr_bb84_kbps > res.skr_cow_kbps > res.skr_plob_kbps
+
+def test_qber_threshold():
+    """QBER should stay below 11% for secure key distillation"""
+    for loss in [10, 20, 30]:
+        req = SimulationRequest(channel_loss_override_db=float(loss))
+        res = engine.simulate(req)
+        assert res.qber < 0.11, f"QBER {res.qber} exceeds 11% threshold at {loss}dB"
+
+def test_received_power_range():
+    """Rx power should decrease with distance (Fig. 18)"""
+    short = engine.simulate(SimulationRequest(distance_m=200, weather="clear"))
+    long = engine.simulate(SimulationRequest(distance_m=700, weather="clear"))
+    
+    assert short.received_power_dbm > long.received_power_dbm
+    assert -30 <= long.received_power_dbm <= -25  # Matches paper range
