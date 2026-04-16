@@ -4,16 +4,33 @@ system:
   detector_efficiency: 0.2
   pulse_repetition_rate_ghz: 1.0
   data_rate_bps: 1000000000
-  # Calibrates theoretical asymptotic rate to OptiSystem's net simulated rate 
-  # (accounts for 50% sifting, EC/PA overhead, finite block size, duty cycle)
-  net_rate_scaling_factor: 0.0037 
+
+  # Bridges theoretical asymptotic rate to OptiSystem net simulated rate
+  # (accounts for 50% basis sifting, error correction, privacy amplification,
+  # finite block size effects, and duty cycle losses)
+  net_rate_scaling_factor: 0.0037
+
+  # Additional system losses not explicitly modeled in our simplified simulator
+  # but present in the OptiSystem setup used in the paper:
+  # - fiber/free-space coupling loss
+  # - Mach–Zehnder modulator insertion loss
+  # - optical filter loss
+  # - polarization mismatch
+  # - connector losses
+  additional_system_loss_db: 20.0
+
 
 weather:
+  # Atmospheric attenuation coefficients
   clear_attenuation_db_km: 0.14
   fog_attenuation_db_km: 22.0
   rain_attenuation_db_km: 19.28
 
+
 validation:
+  # Target values extracted from the paper's figures
   target_bb84_skr_10db_kbps: 56.0
   target_qber_30db: 0.03
+
+  # Acceptable simulation deviation
   tolerance_percent: 5.0

@@ -45,8 +45,6 @@ def get_protocols():
         "PLOB": "Pirandola-Laurenza-Ottaviani-Banchi bound. Theoretical max key rate. Formula: K ≤ -log2(1-η)"
     }
 
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
 
 @app.get("/simulate/range")
 def simulate_range(
@@ -57,20 +55,23 @@ def simulate_range(
     end_m: int = 700,
     step_m: int = 50
 ):
-    """Generate key rate vs distance for charting"""
+    """Generate key rate vs distance curve for charting."""
     results = []
     for d in range(start_m, end_m + 1, step_m):
         req = SimulationRequest(
-            distance_m=d,
+            distance_m=float(d),
             weather=weather,
-            visibility_km=visibility_km if weather=="fog" else None,
-            rain_rate_mmhr=rain_rate_mmhr if weather=="rain" else None
+            visibility_km=visibility_km,      # always a float, never None
+            rain_rate_mmhr=rain_rate_mmhr,     # always a float, never None
         )
         res = engine.simulate(req)
         results.append({
             "distance": d,
             "BB84": res.skr_bb84_kbps,
             "COW": res.skr_cow_kbps,
-            "PLOB": res.skr_plob_kbps
+            "PLOB": res.skr_plob_kbps,
         })
     return {"data": results}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
